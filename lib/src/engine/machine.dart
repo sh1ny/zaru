@@ -24,8 +24,8 @@ import 'values.dart';
 
 /// Immutable lexical environment: one cell per binding.
 ///
-/// A cell holds a variable's value, a [Closure] (a filter parameter), the
-/// identity of a `label` activation, or nothing at all for a function
+/// A cell holds a variable's value, a [Closure] (a filter parameter),
+/// the number of a `label` activation, or nothing at all for a function
 /// definition, whose cell only marks where its body's scope begins.
 final class Env {
   const Env(this.value, this.parent);
@@ -43,15 +43,6 @@ Env _cell(Env? env, int hops) {
 }
 
 Object? _lookup(Env? env, int hops) => _cell(env, hops).value;
-
-/// A lexical break: unwinds to the `label` activation it names and is never
-/// seen by `try`, `?` or `//`. It is deliberately not a [JqError].
-final class JqBreak implements Exception {
-  const JqBreak(this.label);
-
-  /// The unique identity of the `label` activation the break targets.
-  final Object label;
-}
 
 const int _eval = 0;
 const int _ret = 1;
@@ -115,14 +106,15 @@ final class Machine {
   /// The latest output, valid after [advance] returned true.
   Object? output;
 
-  /// The error value while unwinding, and how many `try` bodies' completed
-  /// exits the unwinding error has passed through (see [_PassThrough]).
+  /// The data error and number of exited handlers crossed during unwinding.
+  ///
+  /// See [_PassThrough].
   Object? error;
   int wraps = 0;
 
-  /// The label identity of the break being unwound, or null when the unwinding
-  /// signal is a data error.
-  Object? breaking;
+  /// The label number of the lexical break being unwound, if any.
+  int? breaking;
+  int _nextLabel = 0;
 
   int mode = _eval;
   bool finished = false;
@@ -141,6 +133,24 @@ final class Machine {
     env = nextEnv;
     k = nextK;
     mode = _eval;
+  }
+
+  void _startUnwind(Object? errorValue, {int? breakLabel}) {
+    error = errorValue;
+    breaking = breakLabel;
+    wraps = 0;
+    mode = _raise;
+  }
+
+  bool _skipExitedHandler() {
+    if (wraps == 0) return false;
+    wraps--;
+    return true;
+  }
+
+  void _clearSignal() {
+    error = null;
+    breaking = null;
   }
 
   /// Runs until the next output (returns true) or until every alternative is
@@ -180,15 +190,7 @@ final class Machine {
           }
         }
       } on JqError catch (e) {
-        error = e.value;
-        breaking = null;
-        wraps = 0;
-        mode = _raise;
-      } on JqBreak catch (e) {
-        error = null;
-        breaking = e.label;
-        wraps = 0;
-        mode = _raise;
+        _startUnwind(e.value);
       }
     }
   }
@@ -1208,13 +1210,8 @@ final class _FallbackChoice extends Choice {
 
 /// `try body catch handler`, `try body`, and the postfix `?`.
 ///
-/// A [_TryMarker] sits on the choice stack below everything the body leaves
-/// there. Each output of the body pushes a [_PassThrough] above it, which
-/// stays until the machine backtracks into the body. An error raised while
-/// the body runs reaches the marker with no pass-through in between and is
-/// handled; an error raised downstream of an output crosses the pass-through
-/// first, which marks it so the marker lets it continue, exactly as jq's
-/// `TRY_END` protects the code after a `try`.
+/// The choice marker is active during evaluation of the body and inactive
+/// during evaluation of its continuation. See [_PassThrough].
 final class TryOp extends Op {
   const TryOp(this.body, this.handler);
 
@@ -1224,13 +1221,13 @@ final class TryOp extends Op {
   @override
   void exec(Machine m) {
     m.choices.add(_TryMarker(handler, m.env, m.k));
-    m.k = _TryExitFrame(m.k);
+    m.k = _HandlerExitFrame(m.k);
     m.op = body;
   }
 }
 
-final class _TryExitFrame extends Frame {
-  const _TryExitFrame(super.next);
+final class _HandlerExitFrame extends Frame {
+  const _HandlerExitFrame(super.next);
 
   @override
   void resume(Machine m, Object? value) {
@@ -1239,6 +1236,11 @@ final class _TryExitFrame extends Frame {
   }
 }
 
+/// Marks a handler as exited while a body result runs through its continuation.
+///
+/// If the continuation raises, unwinding crosses this choice before the
+/// handler marker. Backtracking into the body pops this choice first, making
+/// the handler active again for the next body result.
 final class _PassThrough extends Choice {
   const _PassThrough();
 
@@ -1264,17 +1266,18 @@ final class _TryMarker extends Choice {
 
   @override
   bool onRaise(Machine m) {
-    if (m.wraps > 0) {
-      m.wraps--;
-      return false;
-    }
-    // A break is control flow, not an error: it is never caught here.
-    if (m.breaking != null) return false;
+    if (m._skipExitedHandler()) return false;
     final h = handler;
+    final label = m.breaking;
+    final error = m.error;
+    m._clearSignal();
     if (h == null) {
       m.fail();
     } else {
-      m.evalOp(h, m.error, env, k);
+      final value = label == null
+          ? error
+          : JqObject({'__jq': label.toDouble()});
+      m.evalOp(h, value, env, k);
     }
     return true;
   }
@@ -1386,7 +1389,7 @@ final class ParamCallOp extends Op {
 // ---------------------------------------------------------------------------
 // label / break.
 
-/// `label $name | body`: every activation has its own identity.
+/// `label $name | body` with an iterator-local number for each activation.
 final class LabelOp extends Op {
   const LabelOp(this.body);
 
@@ -1394,9 +1397,10 @@ final class LabelOp extends Op {
 
   @override
   void exec(Machine m) {
-    final identity = Object();
-    m.choices.add(_LabelMarker(identity));
-    m.env = Env(identity, m.env);
+    final label = m._nextLabel++;
+    m.choices.add(_LabelMarker(label));
+    m.env = Env(label, m.env);
+    m.k = _HandlerExitFrame(m.k);
     m.op = body;
   }
 }
@@ -1405,19 +1409,31 @@ final class LabelOp extends Op {
 /// break to this activation discards the body's remaining alternatives and
 /// backtracks into whatever was pending around the label.
 final class _LabelMarker extends Choice {
-  const _LabelMarker(this.identity);
+  const _LabelMarker(this.label);
 
-  final Object identity;
+  final int label;
 
   @override
   void resume(Machine m) => m.fail();
 
   @override
   bool onRaise(Machine m) {
-    if (!identical(m.breaking, identity)) return false;
-    m.breaking = null;
+    if (m._skipExitedHandler()) return false;
+    final breaking = m.breaking;
+    if (breaking == null ? !_matchesError(m.error) : breaking != label) {
+      return false;
+    }
+    m._clearSignal();
     m.fail();
     return true;
+  }
+
+  bool _matchesError(Object? error) {
+    if (!isObject(error)) return false;
+    final entries = objectEntries(error);
+    if (entries.length != 1) return false;
+    final id = entries['__jq'];
+    return isNumber(id) && numberValue(id) == label;
   }
 }
 
@@ -1428,7 +1444,8 @@ final class BreakOp extends Op {
   final int hops;
 
   @override
-  void exec(Machine m) => throw JqBreak(_lookup(m.env, hops)!);
+  void exec(Machine m) =>
+      m._startUnwind(null, breakLabel: _lookup(m.env, hops) as int);
 }
 
 // ---------------------------------------------------------------------------
@@ -1657,7 +1674,7 @@ final class _RetryChoice extends Choice {
 
   @override
   bool onRaise(Machine m) {
-    // A break is not an error and passes through.
+    // Keep a bare lexical break outside destructuring retries.
     if (m.breaking != null) return false;
     binder._begin(m, index, value, env, k);
     return true;
