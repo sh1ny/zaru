@@ -53,7 +53,7 @@ None.
 
 ## Carried constraints
 
-- **C1:** Halt signals are not catchable when the host builtins are implemented. Kind: invariant. Destination: ADR 0004.
+- **C1:** Halt signals are not catchable when the host builtins are implemented. Kind: invariant. Destination: spec: specs/filter-execution/spec.md → Requirement: Distinguish runtime errors from control flow.
 - **C2:** Label catch values and handler boundaries match jq 1.8.2. Kind: invariant. Destination: spec: specs/filter-execution/spec.md → Requirement: Distinguish runtime errors from control flow.
 - **C3:** A completed handler must be skipped when an error originates in the continuation of a yielded result. Kind: invariant. Destination: doc comment: `lib/src/engine/machine.dart` `_PassThrough`.
 

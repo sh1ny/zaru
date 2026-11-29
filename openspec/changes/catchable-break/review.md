@@ -2,10 +2,10 @@
 
 ## Metadata
 
-- **Round:** 3
-- **Prior round:** Both required changes for item 147 were applied.
+- **Round:** 4
+- **Prior round:** Both required changes for zaru item 147 were applied and verified.
 - **Reviewer:** Codex
-- **Reviewed:** Proposal, FULL design, prior review, `filter-execution` spec delta, Dart unit test skill, and existing iterator tests. Ran the break scenarios against native jq 1.8.2. Checked Dart iterator termination against the spec and existing test pattern. No files were written.
+- **Reviewed:** The `catchable-break` proposal, design, existing review, spec delta, main filter-execution spec, architecture link, ADR 0004, and installed Dart unit-test skill. Verification was limited to the documentation correction.
 
 ## Findings
 
@@ -15,7 +15,7 @@ None.
 
 ### Moderate
 
-None. The clarified Context paragraph correctly ties `{"__jq":0}` to a caught break targeting the first label activation. The activation-order example confirms that an earlier label that never breaks still takes ID `0`, so the first caught break carries ID `1`. This matches D1. The design remains scoped to `try` and postfix `?` catching `break`. [Design](F:/Dev/Orca/Workspace/zaru/catchable-break/openspec/changes/catchable-break/design.md:20) · [Activation-order scenario](F:/Dev/Orca/Workspace/zaru/catchable-break/openspec/changes/catchable-break/specs/filter-execution/spec.md:28)
+None. C1 points to "Distinguish runtime errors from control flow," which explicitly keeps halt signals outside `try` and postfix `?` and agrees with ADR 0004. The requirement and its scenarios match the reviewed delta verbatim, and the architecture link now leads to that contract. The correction preserves the agreed native jq 1.8.2 scope and owner decisions. [C1](design.md#carried-constraints), `openspec/specs/filter-execution/spec.md:46`, `openspec/architecture.md:7`, `docs/adr/0004-pure-core-host-edges.md:44`.
 
 ### Suggestions
 
@@ -27,8 +27,8 @@ VERDICT: APPROVE_WITH_CHANGES
 
 ## Required Changes
 
-1. Applied. Both equality scenarios catch and rethrow an actual `break`. Native jq yielded `[9]` for the numerically equal ID `0.0` and `[{"__jq":0,"extra":1},9]` when the extra field prevented a match. [Rethrow scenarios](F:/Dev/Orca/Workspace/zaru/catchable-break/openspec/changes/catchable-break/specs/filter-execution/spec.md:36)
-2. Applied. The downstream rethrow uses `. == 1`. Native jq emitted `1` and reported the uncaught `{"__jq":0}` error. The Dart scenario specifies that the first `moveNext()` exposes `1`, the second throws `ZaruRuntimeError` carrying `{"__jq":0}`, and the third returns `false`. The existing iterator tests support that assertion pattern. [Terminal iterator scenario](F:/Dev/Orca/Workspace/zaru/catchable-break/openspec/changes/catchable-break/specs/filter-execution/spec.md:46) · [Iterator tests](F:/Dev/Orca/Workspace/zaru/catchable-break/test/unit/errors_test.dart:28)
+1. Applied. Both equality scenarios catch and rethrow an actual `break`. Native jq 1.8.2 yielded `[9]` when the rethrown ID was numerically equal to `0.0` and `[{"__jq":0,"extra":1},9]` when an extra field prevented a match. Both scenarios are preserved in the main spec. [Rethrow scenarios](specs/filter-execution/spec.md#a-rethrow-must-equal-the-break-value)
+2. Applied. The downstream rethrow uses `. == 1`. Native jq 1.8.2 emitted `1` and reported the uncaught `{"__jq":0}` error. The synced Dart scenario preserves the three pulls verified in the prior review: the first exposes `1`, the second throws `ZaruRuntimeError` carrying `{"__jq":0}`, and the third returns `false`. [Terminal iterator scenario](specs/filter-execution/spec.md#a-downstream-rethrow-is-a-terminal-runtime-error), `test/unit/errors_test.dart:28`.
 
 CHANGES_APPLIED: yes
 
