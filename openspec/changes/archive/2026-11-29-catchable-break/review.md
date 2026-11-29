@@ -35,3 +35,10 @@ CHANGES_APPLIED: yes
 ## Rebuttals
 
 None.
+
+## Pre-ship disposition
+
+The owner waived Codex pre-ship finding F1 for `0ce18048cfb3`. Bare `break`
+under destructuring `?//` is outside item 147, and the changed `try` catch
+and rethrow already matches jq. [Issue #7](https://github.com/sh1ny/zaru/issues/7)
+tracks the bare-break case and records the reviewer's reproducer.
