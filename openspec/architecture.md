@@ -3,9 +3,9 @@
 The current system shape. Change designs read this first. Detail lives in the
 ADRs (`docs/adr/`) and in change designs: the archived
 [implement-core-language design](changes/archive/2026-11-01-implement-core-language/design.md)
-holds the binding detail behind M1 (D1-D9). One exception: D3's rule that
-`try` never catches `break` is scheduled for reversal by M2's first change
-(`catchable-break`) to match jq 1.8.2, so new designs must not build on it.
+holds the binding detail behind M1 (D1-D9). The
+[filter-execution spec](specs/filter-execution/spec.md) supersedes D3's rule
+that `try` never catches `break`. zaru follows jq 1.8.2 for that behavior.
 Planned components are marked *planned* and are not claimed as implemented.
 
 ## System triage

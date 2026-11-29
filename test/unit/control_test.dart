@@ -310,20 +310,22 @@ void main() {
       );
     });
 
-    test('break is not an error: try, ? and // do not see it', () {
+    test('try and ? can intercept a break, but // cannot', () {
       expect(
         jsonOutputs(
           r'[label $x | try (1, break $x, 2) catch "caught"]',
           'null',
         ),
-        ['[1]'],
+        ['[1,"caught"]'],
       );
-      expect(jsonOutputs(r'[label $x | (1, (break $x)?, 2)]', 'null'), ['[1]']);
+      expect(jsonOutputs(r'[label $x | (1, (break $x)?, 2)]', 'null'), [
+        '[1,2]',
+      ]);
       expect(jsonOutputs(r'[label $x | (break $x) // 5, 6]', 'null'), ['[]']);
       expect(jsonOutputs(r'[label $x | try break $x catch error]', 'null'), [
         '[]',
       ]);
-      // A real error is still caught around a label.
+      // An ordinary data error still passes through a nonmatching label.
       expect(
         jsonOutputs(r'try (label $x | error("e"), break $x) catch .', 'null'),
         ['"e"'],

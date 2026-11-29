@@ -214,16 +214,6 @@ ever introduced it needs a specific documented reason in
 
 ## Intentional divergences
 
-- **`break` is not catchable.** Pinned jq 1.8.2 implements `break $x` as an
-  error carrying the label, so `try` and `?` around it can catch it:
-  `[label $x | try (1, break $x, 2) catch "caught"]` prints `[1,"caught"]`
-  there, and `[label $x | try break $x catch .]` yields the internal label
-  object `{"__jq":0}`. zaru follows the change's design decision (D3) and the
-  filter-execution requirement that a lexical break is control flow, not a data
-  error: the same filters yield `[1]` and `[]`. Programs that break to a label
-  from outside every `try`/`?` around the label's body, which includes every
-  jq-defined builtin and both fixture corpora, behave identically. This was
-  observed against the pinned reference and is not hidden by a skip.
 - **Syntax depth is bounded (resource bound).** zaru rejects a program whose
   syntax tree is deeper than `maxSyntaxDepth` (256) levels with a typed
   `ZaruCompileError` (`isUnsupported` false) instead of overflowing the host
@@ -267,9 +257,6 @@ handling of numeric precision boundaries rather than silent browser/VM rounding.
 See [the API direction](api.md) and [ADR 0002](adr/0002-evaluation-model.md).
 
 The CLI supports `--version` only. There is no benchmark or MCP product server,
-and the evaluator covers only the subset above. These are scope statements, not claims of jq compatibility. The
-only intentional jq-language semantic divergence is the `break` one listed
-above (the two resource bounds do not change what a program means); any
-future one must be documented explicitly and kept distinguishable from
-implementation gaps. The selected corpus measures that pinned baseline, not every possible jq
-program or all releases of jq.
+and the evaluator covers only the subset above. Document intentional
+semantic differences separately from implementation gaps. The selected
+corpus measures the pinned baseline, not every jq program or release.

@@ -139,7 +139,7 @@ void main() {
       },
     );
 
-    test('catch handles data errors in definitions, not a lexical break', () {
+    test('catch handles data errors in definitions and stops the body', () {
       expect(
         jsonOutputs(
           r'def f(g): try g catch "c"; [f(error("x")), f(1)]',
@@ -151,10 +151,107 @@ void main() {
         jsonOutputs(r'[label $a | try (error("x"), break $a) catch .]', 'null'),
         ['["x"]'],
       );
-      expect(jsonOutputs(r'[label $a | (1, break $a)?, 2]', 'null'), ['[1]']);
       expect(jsonOutputs(r'try (1 as [$a] | $a) catch .', 'null'), [
         '"Cannot index number with number (0)"',
       ]);
+    });
+
+    // Expected results were captured from native jq 1.8.2. The tests do not
+    // invoke jq, so the same checks run on the VM and in browsers.
+    test('Catch receives the break value', () {
+      expect(
+        jsonOutputs(r'[label $a | try (1, break $a, 2) catch .]', 'null'),
+        ['[1,{"__jq":0}]'],
+      );
+    });
+
+    test('Suppression leaves alternatives outside the protected body', () {
+      expect(jsonOutputs(r'[label $a | (1, break $a, 9)?, 2]', 'null'), [
+        '[1,2]',
+      ]);
+      expect(jsonOutputs(r'[label $a | (try break $a), 2]', 'null'), ['[2]']);
+      // Optional indexing itself does not protect the key expression.
+      expect(jsonOutputs(r'[label $a | .[break $a]?, 2]', 'null'), ['[]']);
+      expect(jsonOutputs(r'[label $a | (.[break $a])?, 2]', 'null'), ['[2]']);
+    });
+
+    test('Label numbers follow activation order', () {
+      final results = Zaru.compile(
+        r'[(label $a | 0), (range(2) | label $b | try break $b catch .)]',
+      ).run(null);
+      final first = results.iterator;
+      final second = results.iterator;
+      for (final iterator in [first, second]) {
+        expect(iterator.moveNext(), isTrue);
+        expect(Zaru.toJson(iterator.current), '[0,{"__jq":1},{"__jq":2}]');
+        expect(iterator.moveNext(), isFalse);
+      }
+    });
+
+    test('A rethrown break reaches the active target label', () {
+      expect(
+        jsonOutputs(
+          r'[(label $a | label $b | (try (1, break $a) catch error(.)), 4), 5]',
+          'null',
+        ),
+        ['[1,5]'],
+      );
+      expect(
+        jsonOutputs(
+          r'[(label $a | label $b | (try (1, break $a) catch ("caught", error(.))), 4), 5]',
+          'null',
+        ),
+        ['[1,"caught",5]'],
+      );
+    });
+
+    test('A rethrow must equal the break value', () {
+      expect(
+        jsonOutputs(
+          r'[try (label $a | try break $a catch error({"__jq":0.0})) catch ., 9]',
+          'null',
+        ),
+        ['[9]'],
+      );
+      expect(
+        jsonOutputs(
+          r'[try (label $a | try break $a catch error(. + {extra:1})) catch ., 9]',
+          'null',
+        ),
+        ['[{"__jq":0,"extra":1},9]'],
+      );
+    });
+
+    test('Completed handlers do not catch errors from their continuation', () {
+      expect(
+        jsonOutputs(
+          r'[label $a | try ((try 1 catch "wrong") | break $a) catch .]',
+          'null',
+        ),
+        ['[{"__jq":0}]'],
+      );
+      expect(
+        jsonOutputs(
+          r'[try ((label $a | try break $a catch .) | error(.)) catch .]',
+          'null',
+        ),
+        ['[{"__jq":0}]'],
+      );
+    });
+
+    test('A downstream rethrow is a terminal runtime error', () {
+      final iterator = Zaru.compile(
+        r'(label $a | try (1, break $a) catch .) | if . == 1 then . else error(.) end',
+      ).run(null).iterator;
+      expect(iterator.moveNext(), isTrue);
+      expect(iterator.current, 1);
+      expect(
+        () => iterator.moveNext(),
+        throwsA(
+          isA<ZaruRuntimeError>().having((e) => e.value, 'value', {'__jq': 0}),
+        ),
+      );
+      expect(iterator.moveNext(), isFalse);
     });
 
     test('error(null) is catchable in a definition and ends a reduction', () {
