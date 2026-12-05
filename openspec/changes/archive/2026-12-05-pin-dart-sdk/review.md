@@ -1,5 +1,7 @@
 # Review
 
+The SDK values quoted in this design review describe the base branch before the change was implemented.
+
 ## Metadata
 
 - **Round:** 1 (re-check of the round 1 required changes; not a new full review)
