@@ -30,9 +30,8 @@ void main() {
     final census = File('${temporary.path}/census.json');
     final classification = File('${temporary.path}/classification.json');
     final integrity = File('${temporary.path}/integrity.json');
-    File(
-      'test/conformance/reference/classification.json',
-    ).copySync(classification.path);
+    File('test/conformance/reference/classification.json')
+        .copySync(classification.path);
     final paths = <String>[
       '--integrity',
       integrity.path,

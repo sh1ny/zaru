@@ -303,9 +303,9 @@ jq: error: Cannot use number (0) as object key at <top-level>, line 1, column 7:
 
     test('long constants are truncated like jq_dump_string_trunc', () {
       expect(
-        parseProgram(
-          '{({"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa":1}): 1}',
-        ).report!.message,
+        parseProgram('{({"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa":1}): 1}')
+            .report!
+            .message,
         'Cannot use object ({"aaaaaaaaaaaaaaaaaaaaaaa...}) as object key',
       );
     });

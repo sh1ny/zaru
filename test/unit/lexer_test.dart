@@ -102,9 +102,8 @@ void main() {
     });
 
     test('numbers keep their original lexeme', () {
-      final tokens = lex(
-        '12345678909876543212345 1.0 .5 1. 1e3 1.e+3 01 1e',
-      ).tokens;
+      final tokens = lex('12345678909876543212345 1.0 .5 1. 1e3 1.e+3 01 1e')
+          .tokens;
       expect(
         [
           for (final t in tokens)

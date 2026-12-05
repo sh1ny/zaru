@@ -176,9 +176,8 @@ void main() {
 
     test('reduce and foreach report undefined names in jq order', () {
       expect(
-        compileError(
-          r'reduce $a as $x ($b; $c)',
-        ).diagnostics.map((d) => d.split('\n').first),
+        compileError(r'reduce $a as $x ($b; $c)').diagnostics
+            .map((d) => d.split('\n').first),
         [
           r'jq: error: $b is not defined at <top-level>, line 1, column 18:',
           r'jq: error: $a is not defined at <top-level>, line 1, column 8:',
@@ -186,9 +185,8 @@ void main() {
         ],
       );
       expect(
-        compileError(
-          r'foreach $a as $x ($b; $c; $d)',
-        ).diagnostics.map((d) => d.split('\n').first),
+        compileError(r'foreach $a as $x ($b; $c; $d)').diagnostics
+            .map((d) => d.split('\n').first),
         [
           r'jq: error: $b is not defined at <top-level>, line 1, column 19:',
           r'jq: error: $a is not defined at <top-level>, line 1, column 9:',
@@ -274,31 +272,34 @@ void main() {
       );
     });
 
-    test('a break inside a function reaches the label around its definition', () {
-      expect(
-        jsonOutputs(
-          r'[label $out | def stop: break $out; (1, 2, 3) | if . == 2 then stop else . end]',
-          'null',
-        ),
-        ['[1]'],
-      );
-      // The same label expression is a fresh activation at every call.
-      expect(
-        jsonOutputs(
-          r'def first(f): label $out | f | ., break $out; [first(1, 2), first(3, 4)]',
-          'null',
-        ),
-        ['[1,3]'],
-      );
-      // A recursive call breaks only its own activation.
-      expect(
-        jsonOutputs(
-          r'def f: label $x | (1, (if . < 2 then (. + 1 | f) else empty end), 9) | if . == 9 then break $x else . end; [0 | f]',
-          'null',
-        ).length,
-        1,
-      );
-    });
+    test(
+      'a break inside a function reaches the label around its definition',
+      () {
+        expect(
+          jsonOutputs(
+            r'[label $out | def stop: break $out; (1, 2, 3) | if . == 2 then stop else . end]',
+            'null',
+          ),
+          ['[1]'],
+        );
+        // The same label expression is a fresh activation at every call.
+        expect(
+          jsonOutputs(
+            r'def first(f): label $out | f | ., break $out; [first(1, 2), first(3, 4)]',
+            'null',
+          ),
+          ['[1,3]'],
+        );
+        // A recursive call breaks only its own activation.
+        expect(
+          jsonOutputs(
+            r'def f: label $x | (1, (if . < 2 then (. + 1 | f) else empty end), 9) | if . == 9 then break $x else . end; [0 | f]',
+            'null',
+          ).length,
+          1,
+        );
+      },
+    );
 
     test('a break passes through a closure argument', () {
       expect(
@@ -424,9 +425,8 @@ void main() {
           r'$k is not defined',
         );
         expect(
-          compileError(
-            r'$a as {($b): $x} | $c',
-          ).diagnostics.map((d) => d.split('\n').first),
+          compileError(r'$a as {($b): $x} | $c').diagnostics
+              .map((d) => d.split('\n').first),
           [
             r'jq: error: $a is not defined at <top-level>, line 1, column 1:',
             r'jq: error: $b is not defined at <top-level>, line 1, column 9:',

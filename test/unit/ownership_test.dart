@@ -49,9 +49,9 @@ void main() {
       expect(b, [2, 2]);
       expect(() => a.add(3), throwsUnsupportedError);
       // Each yield is a separate immutable list.
-      final results = Zaru.compile(
-        '[.[]] , [.[] | . + 1]',
-      ).run([1, 2]).toList();
+      final results = Zaru.compile('[.[]] , [.[] | . + 1]')
+          .run([1, 2])
+          .toList();
       expect(results, [
         [1, 2],
         [2, 3],
@@ -60,9 +60,9 @@ void main() {
     });
 
     test('Suspended accumulator isolation', () {
-      final iterator = Zaru.compile(
-        r'foreach .[] as $x ([]; . + [$x]; .)',
-      ).run([1, 2]).iterator;
+      final iterator = Zaru.compile(r'foreach .[] as $x ([]; . + [$x]; .)')
+          .run([1, 2])
+          .iterator;
       expect(iterator.moveNext(), isTrue);
       final first = iterator.current! as List<Object?>;
       expect(first, [1]);
@@ -86,9 +86,9 @@ void main() {
 
   group('projection memo', () {
     test('Repeated subtree yields reuse one projection', () {
-      final results = Zaru.compile(
-        '.x, .x',
-      ).runJson('{"x":[1.0, 2, 3.50, 12345678909876543212345]}').toList();
+      final results = Zaru.compile('.x, .x')
+          .runJson('{"x":[1.0, 2, 3.50, 12345678909876543212345]}')
+          .toList();
       expect(results, hasLength(2));
       expect(identical(results[0], results[1]), isTrue);
       final list = results[0]! as List<Object?>;
@@ -132,9 +132,9 @@ void main() {
     test('Native narrowing paths become owned once', () {
       final wrapper = ZaruNumber.parse('42');
       final input = <Object?>[wrapper];
-      final results = Zaru.compile(
-        '., ., (.[0] == 42.0000000000000001)',
-      ).run(input).toList();
+      final results = Zaru.compile('., ., (.[0] == 42.0000000000000001)')
+          .run(input)
+          .toList();
       expect(results, hasLength(3));
       expect(identical(results[0], results[1]), isTrue);
       expect(identical(results[0], input), isFalse);
@@ -167,9 +167,9 @@ void main() {
       expect(identical(Zaru.compile('.').run(map).single, map), isTrue);
       // A compatible child of an owned container is still shared.
       final inner = <Object?>[1, 2];
-      final shared = Zaru.compile(
-        '.[1]',
-      ).run(<Object?>[ZaruNumber.parse('1.50'), inner]).single;
+      final shared = Zaru.compile('.[1]')
+          .run(<Object?>[ZaruNumber.parse('1.50'), inner])
+          .single;
       expect(identical(shared, inner), isTrue);
     });
 
