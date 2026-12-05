@@ -1,5 +1,5 @@
 [tools]
-dart = "latest"
+dart = "3.13.7" # Keep this pin and the package floor at or above 3.13.7 for GHSA-frr6-h895-5pxp.
 
 [tasks.test]
 description = "Run unit, CLI, and conformance infrastructure tests (excludes tagged reference tests)"

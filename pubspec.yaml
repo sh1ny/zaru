@@ -9,7 +9,7 @@ repository: https://github.com/sh1ny/zaru
 issue_tracker: https://github.com/sh1ny/zaru/issues
 topics: [jq, json, query, filter, cli]
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.13.7
 executables:
   zaru:
 dev_dependencies:
