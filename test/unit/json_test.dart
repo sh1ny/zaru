@@ -133,8 +133,7 @@ void main() {
         r'"\u12"': r'Invalid \uXXXX escape at line 1, column 6',
         r'"\u12zz"': r'Invalid characters in \uXXXX escape at line 1, column 8',
         r'"\x"': 'Invalid escape at line 1, column 4',
-        '"a\nb"':
-            'Invalid string: control characters from U+0000 through U+001F must be escaped at line 2, column 2',
+        '"a\nb"': 'Invalid string: control characters from U+0000 through U+001F must be escaped at line 2, column 2',
         '[1,]': 'Expected another array element at line 1, column 4',
         '{"a":1,}': 'Expected another key-value pair at line 1, column 8',
         '[1 2]': 'Expected separator between values at line 1, column 5',
@@ -151,8 +150,7 @@ void main() {
         '{]': "Unmatched ']' at line 1, column 2",
         '[nul]': 'Invalid literal at line 1, column 5',
         '[tru]': 'Invalid literal at line 1, column 5',
-        "['a']":
-            "Invalid string literal; expected \", but got ' at line 1, column 5",
+        "['a']": "Invalid string literal; expected \", but got ' at line 1, column 5",
         '"abc': 'Unfinished string at EOF at line 1, column 4',
         '[1': 'Unfinished JSON term at EOF at line 1, column 2',
         '[1,': 'Unfinished JSON term at EOF at line 1, column 3',
@@ -172,31 +170,28 @@ void main() {
       expect(roundTrip(r'"\udc00"'), '"�"');
     });
 
-    test(
-      'error offsets are zero-based UTF-16 indexes of the failing character',
-      () {
-        expect(() => decodeJqJson('[1,2]]'), throwsA(formatError(offset: 5)));
-        expect(() => decodeJqJson('[1 2]'), throwsA(formatError(offset: 4)));
-        expect(() => decodeJqJson('"abc'), throwsA(formatError(offset: 4)));
-        expect(() => decodeJqJson(''), throwsA(formatError(offset: 0)));
-        expect(() => decodeJqJson('  '), throwsA(formatError(offset: 2)));
-        // The BOM counts toward the offset but not the column.
-        expect(
-          () => decodeJqJson('﻿[}'),
-          throwsA(formatError(offset: 2, contains: 'line 1, column 2')),
-        );
-        // Columns count UTF-8 bytes, offsets count UTF-16 units: é is two bytes,
-        // an astral character four bytes and two units.
-        expect(
-          () => decodeJqJson('["é😀",]'),
-          throwsA(formatError(offset: 7, contains: 'line 1, column 11')),
-        );
-        expect(
-          () => decodeJqJson('[\n"x",\n]'),
-          throwsA(formatError(offset: 7, contains: 'line 3, column 1')),
-        );
-      },
-    );
+    test('error offsets are zero-based UTF-16 indexes of the failing character', () {
+      expect(() => decodeJqJson('[1,2]]'), throwsA(formatError(offset: 5)));
+      expect(() => decodeJqJson('[1 2]'), throwsA(formatError(offset: 4)));
+      expect(() => decodeJqJson('"abc'), throwsA(formatError(offset: 4)));
+      expect(() => decodeJqJson(''), throwsA(formatError(offset: 0)));
+      expect(() => decodeJqJson('  '), throwsA(formatError(offset: 2)));
+      // The BOM counts toward the offset but not the column.
+      expect(
+        () => decodeJqJson('﻿[}'),
+        throwsA(formatError(offset: 2, contains: 'line 1, column 2')),
+      );
+      // Columns count UTF-8 bytes, offsets count UTF-16 units: é is two bytes,
+      // an astral character four bytes and two units.
+      expect(
+        () => decodeJqJson('["é😀",]'),
+        throwsA(formatError(offset: 7, contains: 'line 1, column 11')),
+      );
+      expect(
+        () => decodeJqJson('[\n"x",\n]'),
+        throwsA(formatError(offset: 7, contains: 'line 3, column 1')),
+      );
+    });
 
     test('strings: escapes, raw surrogates and U+FFFD normalization', () {
       expect(scalar(decodeJqJson(r'"a\/\b\f\n\r\t\"\\"')), 'a/\b\f\n\r\t"\\');

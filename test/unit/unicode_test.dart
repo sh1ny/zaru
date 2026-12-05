@@ -132,9 +132,9 @@ void main() {
       // Arrays of strings and objects compare by the same order.
       expect(jsonOutputs('["\\ufffd"] < ["😀"]', 'null'), ['true']);
       expect(jsonOutputs('{"\\ufffd":1} < {"😀":1}', 'null'), ['true']);
-      final object = Zaru.compile(
-        '{"😀": 1, "\\ufffd": 2, "a": 3}',
-      ).run(null).single;
+      final object = Zaru.compile('{"😀": 1, "\\ufffd": 2, "a": 3}')
+          .run(null)
+          .single;
       expect(Zaru.toJson(object, sortKeys: true), '{"a":3,"�":2,"😀":1}');
       expect(Zaru.toJson(object), '{"😀":1,"�":2,"a":3}');
     });

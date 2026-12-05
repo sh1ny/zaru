@@ -119,13 +119,9 @@ void main() {
       final tripwireDirectory = Directory('${temporary.path}/bin')
         ..createSync();
       final census = File('${temporary.path}/census.json');
-      final decoded =
-          jsonDecode(
-                File(
-                  'test/conformance/reference/census.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, Object?>;
+      final decoded = jsonDecode(
+        File('test/conformance/reference/census.json').readAsStringSync(),
+      ) as Map<String, Object?>;
       decoded['tampered'] = true;
       census.writeAsStringSync(jsonEncode(decoded));
       for (final mode in [

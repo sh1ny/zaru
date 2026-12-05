@@ -310,9 +310,9 @@ void main() {
       ) {
         final census =
             jsonDecode(jsonEncode(built.census)) as Map<String, Object?>;
-        final classification =
-            jsonDecode(jsonEncode(built.classification))
-                as Map<String, Object?>;
+        final classification = jsonDecode(
+          jsonEncode(built.classification),
+        ) as Map<String, Object?>;
         mutate(census, classification);
         return SyntheticBaseline(
           corpus: built.corpus,

@@ -72,9 +72,9 @@ void main() {
     });
 
     test('try catches its body, not the rest of the pipeline', () {
-      final iterator = Zaru.compile(
-        'try (1, 2) catch "c" | error("down")',
-      ).run(null).iterator;
+      final iterator = Zaru.compile('try (1, 2) catch "c" | error("down")')
+          .run(null)
+          .iterator;
       expect(
         () => iterator.moveNext(),
         throwsA(isA<ZaruRuntimeError>().having((e) => e.value, 'v', 'down')),
@@ -258,9 +258,9 @@ void main() {
       expect(jsonOutputs(r'def f: error(null); try f catch .', 'null'), [
         'null',
       ]);
-      final iterator = Zaru.compile(
-        r'reduce (1, 2) as $x (0; error(null))',
-      ).run(null).iterator;
+      final iterator = Zaru.compile(r'reduce (1, 2) as $x (0; error(null))')
+          .run(null)
+          .iterator;
       expect(
         () => iterator.moveNext(),
         throwsA(isA<ZaruRuntimeError>().having((e) => e.value, 'v', isNull)),

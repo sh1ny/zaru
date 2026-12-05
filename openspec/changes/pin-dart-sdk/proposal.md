@@ -50,3 +50,4 @@ zaru builds now use Dart 3.13.7, which fixes the SDK certificate validation issu
 ### Changed
 
 - Raise the package's minimum Dart SDK to 3.13.7 (#3).
+- Apply Dart 3.13 formatter output to 12 existing test files after raising the package language version. The tests keep the same behavior (#3).

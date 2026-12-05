@@ -11,7 +11,7 @@ No delta spec or new behavior scenarios. This change uses the existing package a
 
 ## 2. Format tests for Dart 3.13
 
-- [ ] 2.1 Apply only the Dart formatter output to the 12 existing test files flagged after the language version changed. Verify with `mise run format --check`, `mise run analyze`, and `mise run test`. If the owner is gaming, use the same commands in PR CI instead of running them locally.
+- [x] 2.1 Apply only the Dart formatter output to the 12 existing test files flagged after the language version changed. Verify with `mise run format --check`, `mise run analyze`, and `mise run test`. If the owner is gaming, use the same commands in PR CI instead of running them locally.
 
 ## Workflow follow-up
 

@@ -73,9 +73,8 @@ void main() {
     });
 
     test('IGNORE MSG still expects a compile failure and retains its text', () {
-      final fixture = parse(
-        '%%FAIL IGNORE MSG\nwat;\nany diagnostic\n\n',
-      ).single;
+      final fixture = parse('%%FAIL IGNORE MSG\nwat;\nany diagnostic\n\n')
+          .single;
       expect(fixture.kind, FixtureKind.compileError);
       expect(fixture.checkDiagnostic, isFalse);
       expect(fixture.diagnostics, ['any diagnostic']);
@@ -94,9 +93,8 @@ void main() {
     });
 
     test('successive markers follow upstream last-marker-wins behavior', () {
-      final fixture = parse(
-        '%%FAIL\n# comment\n%%FAIL IGNORE MSG\nwat;\n\n',
-      ).single;
+      final fixture = parse('%%FAIL\n# comment\n%%FAIL IGNORE MSG\nwat;\n\n')
+          .single;
       expect(fixture.markers, ['%%FAIL', '%%FAIL IGNORE MSG']);
       expect(fixture.checkDiagnostic, isFalse);
       expect(fixture.line, 4);

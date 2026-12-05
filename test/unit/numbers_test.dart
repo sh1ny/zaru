@@ -283,36 +283,33 @@ void main() {
       );
     });
 
-    test(
-      'literal/literal comparison is decimal, anything else uses doubles',
-      () {
-        expect(JqNumber.compare(lit('42'), lit('42.0000000000000001')), -1);
-        expect(JqNumber.compare(lit('42.0000000000000001'), lit('42')), 1);
-        expect(JqNumber.compare(lit('1.0'), lit('1.00')), 0);
-        expect(JqNumber.compare(lit('1E+2'), lit('100')), 0);
-        expect(JqNumber.compare(lit('-0'), lit('0')), 0);
-        expect(JqNumber.compare(lit('-1'), lit('-0.5')), -1);
-        expect(JqNumber.compare(lit('-2'), lit('-10')), 1);
-        expect(JqNumber.compare(lit('123'), lit('1234')), -1);
-        expect(JqNumber.compare(lit('1e999999999'), lit('9e999999998')), 1);
-        expect(JqNumber.compare(lit('1e-1000000000'), lit('0')), 1);
-        expect(JqNumber.compare(lit('-1e-1000000000'), lit('0')), -1);
-        expect(JqNumber.compare(lit('1e1000000000'), lit('1e999999999')), 1);
-        expect(JqNumber.compare(lit('1e1000000000'), lit('Infinity')), 0);
-        expect(JqNumber.compare(lit('-Infinity'), lit('-1e999999999')), -1);
-        // computed 42 against literal 42.0000000000000001 falls back to doubles.
-        expect(
-          JqNumber.compare(JqNumber.computed(42), lit('42.0000000000000001')),
-          0,
-        );
-        expect(
-          JqNumber.compare(lit('42.0000000000000001'), JqNumber.computed(42)),
-          0,
-        );
-        expect(JqNumber.compare(JqNumber.computed(41), lit('42')), -1);
-        expect(JqNumber.compare(JqNumber.computed(double.nan), lit('1')), 1);
-      },
-    );
+    test('literal/literal comparison is decimal, anything else uses doubles', () {
+      expect(JqNumber.compare(lit('42'), lit('42.0000000000000001')), -1);
+      expect(JqNumber.compare(lit('42.0000000000000001'), lit('42')), 1);
+      expect(JqNumber.compare(lit('1.0'), lit('1.00')), 0);
+      expect(JqNumber.compare(lit('1E+2'), lit('100')), 0);
+      expect(JqNumber.compare(lit('-0'), lit('0')), 0);
+      expect(JqNumber.compare(lit('-1'), lit('-0.5')), -1);
+      expect(JqNumber.compare(lit('-2'), lit('-10')), 1);
+      expect(JqNumber.compare(lit('123'), lit('1234')), -1);
+      expect(JqNumber.compare(lit('1e999999999'), lit('9e999999998')), 1);
+      expect(JqNumber.compare(lit('1e-1000000000'), lit('0')), 1);
+      expect(JqNumber.compare(lit('-1e-1000000000'), lit('0')), -1);
+      expect(JqNumber.compare(lit('1e1000000000'), lit('1e999999999')), 1);
+      expect(JqNumber.compare(lit('1e1000000000'), lit('Infinity')), 0);
+      expect(JqNumber.compare(lit('-Infinity'), lit('-1e999999999')), -1);
+      // computed 42 against literal 42.0000000000000001 falls back to doubles.
+      expect(
+        JqNumber.compare(JqNumber.computed(42), lit('42.0000000000000001')),
+        0,
+      );
+      expect(
+        JqNumber.compare(lit('42.0000000000000001'), JqNumber.computed(42)),
+        0,
+      );
+      expect(JqNumber.compare(JqNumber.computed(41), lit('42')), -1);
+      expect(JqNumber.compare(JqNumber.computed(double.nan), lit('1')), 1);
+    });
   });
 
   group('public output classification (private layer)', () {
