@@ -24,6 +24,10 @@ github:
     after_fixes: false
 
 review:
+  # Positive fix-round count before pre-ship asks whether to continue.
+  max_preship_rounds: 2
+  # Positive consecutive REVISE limit for roadmap baseline reviews.
+  max_revise_rounds: 2
   # Design and pre-ship reviews prefer a reviewer CLI other than the harness
   # you run in (routes below). false = always use the fresh-context
   # specwright-reviewer agent instead.
@@ -148,6 +152,11 @@ cheap_tier:
 # its own commit, so the tag would miss the rest of the change).
 # Tags are never moved, deleted or forced.
 release:
+  # per-change = bump in each change; batch = prepare and publish separately.
+  mode: per-change
+  # numeric = MAJOR.MINOR.PATCH; semver = SemVer 2.0.0; calver = YYYY.MM.PATCH.
+  # For semver, capture prerelease and build suffixes in version_files too.
+  version_scheme: numeric
   # true = a change's last task bumps the version files, and publish tags the
   # merged main commit with an annotated tag after the change is on main.
   enabled: false
