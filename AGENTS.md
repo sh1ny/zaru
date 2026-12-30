@@ -106,7 +106,7 @@ asked. A normal green test run does not imply conformance success.
 - Read the installed version from `openspec/.specwright/VERSION`. Run Specwright
   commands through the matching `~/.specwright/bin/<VERSION>/sw` (`sw.exe` on
   Windows). Check `sw version --json` against that stamp and the skill's required
-  interface before running it. Use OpenSpec 1.16.0 with Specwright 0.39.1.
+  interface before running it. Use OpenSpec 1.16.0 with Specwright 0.46.0.
 - Follow the branch, apply and archive gates in `openspec/config.yaml`. Do not
   archive a change with `VERDICT: DEFERRED` or an unticked `[user]` task.
 - Keep project workflow settings in `openspec/specwright.yaml`. This repo uses
